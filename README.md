@@ -3,15 +3,31 @@
 
 # xcodeinstrumentmcp
 
-`xcodeinstrumentmcp` is a local-first CLI and MCP server for turning Xcode Instruments artifacts into bounded, agent-sized evidence.
+Find CPU hotspots in Xcode Instruments traces, compare two runs and share a focused report with your coding assistant. Use the CLI directly or connect the MCP server. Analysis runs locally on your Mac.
 
-It ships one package with:
+## Try a sample report
 
-- CLI workflows for `doctor`, `list`, `record`, `import`, `summarize`, `compare`, `prompt`, `db`, `signpost`, and `mcp`
-- local SQLite caching with stable snapshot, comparison, and prompt-pack IDs
-- fixture-backed analyzers for Time Profiler, Allocations, Hangs, Network, Leaks, Energy Log, Memory Graph, and experimental Processor Trace
-- Swift-only signpost scan/plan/apply/revert/status flows backed by the `xim-swiftsignpost` SwiftSyntax helper
-- a bounded MCP surface over the same high-value workflows
+After [building the CLI](#install), run this from the repository root. The [synthetic network capture](examples/feed.har) contains a single request and requires no recording.
+
+```bash
+node dist/index.js summarize --instrument network --input examples/feed.har --format markdown
+```
+
+The metrics section shows what the capture contains.
+
+```text
+request-count | trace | 1 count
+slowest-endpoint-latency | https://example.com/feed | 240 ms
+largest-endpoint-transfer | https://example.com/feed | 1280 bytes
+```
+
+One request is enough to check the workflow. To investigate a regression, record the same interaction before and after a change and [compare the snapshots](#cli-quick-start).
+
+## Under the hood
+
+- A local SQLite cache keeps snapshots and comparisons available across CLI and MCP sessions.
+- The SwiftSyntax helper can add and revert signposts for targeted recordings.
+- The [support matrix](#support-matrix) covers Time Profiler, Allocations, Hangs, Network and other instruments.
 
 ## Install
 
